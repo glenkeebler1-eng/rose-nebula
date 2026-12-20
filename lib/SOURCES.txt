@@ -1,0 +1,19 @@
+MediaPipe Tasks Vision and Hand Landmarker
+Copyright The MediaPipe Authors. Licensed under Apache License 2.0.
+https://github.com/google-ai-edge/mediapipe
+https://www.npmjs.com/package/@mediapipe/tasks-vision
+https://developers.google.com/edge/mediapipe/solutions/vision/hand_landmarker
+https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task
+
+Third-party artifacts used for this local distribution:
+vision_bundle.mjs, vision_wasm_internal.js (Google build 704377259),
+vision_wasm_internal.wasm, from the vendor/mediapipe distribution in
+https://github.com/wdaaaa/nocturne-de-noel/tree/e5abdfa/public/vendor/mediapipe
+hand_landmarker.task from
+https://github.com/wdaaaa/christmas-birthday-wonderland/tree/acdd017/public/models
+
+The vendor files are kept intact. At build time pack-tracker.cjs changes
+the JavaScript bundle's last ESM export to a local return statement and
+omits the external source-map comment. The Emscripten loader is locally
+scoped. The binary and model are embedded as gzip-compressed data.
+No other project's worker, camera management or gesture logic is included.
