@@ -1,0 +1,193 @@
+:root {
+  color-scheme: dark;
+  --sky: #040e1d;
+  --glass: 7 22 40;
+  --ink: #e0f3ff;
+  --accent: #98e3ff;
+  --light: 171 222 255;
+  --size: clamp(42px, 11vw, 48px);
+  --edge: max(14px, env(safe-area-inset-bottom));
+}
+
+:root[data-theme="rose"] {
+  --sky: #0c060b;
+  --glass: 35 17 24;
+  --ink: #ffebdb;
+  --accent: #ffc493;
+  --light: 255 202 174;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--sky);
+  color: var(--ink);
+  font: 14px/1.6 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#stage, #stage canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+#stage {
+  position: fixed;
+  inset: 0;
+  touch-action: none;
+  cursor: grab;
+}
+
+#stage:active { cursor: grabbing; }
+.quiet #stage { cursor: none; }
+#stage[aria-busy="true"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 26px;
+  height: 26px;
+  background: var(--ink);
+  clip-path: polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);
+  animation: glow .92s ease-in-out infinite alternate;
+}
+
+@keyframes glow { from { opacity: .3; } to { opacity: .95; } }
+
+/* Keep an inline capture surface available for mobile browsers. */
+#camera {
+  position: fixed;
+  inset: 0 auto auto 0;
+  width: 2px;
+  height: 2px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.dock {
+  position: fixed;
+  bottom: calc(var(--edge) + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+  z-index: 1;
+}
+
+nav {
+  display: flex;
+  padding: 3px 6px;
+  align-items: center;
+  border-radius: 999px;
+  background: rgb(var(--glass) / .72);
+  border: 1px solid rgb(var(--light) / .2);
+  box-shadow: 0 5px 26px #0003, inset 0 1px rgb(var(--light) / .04);
+  transition: opacity .16s, transform .2s ease-out;
+  pointer-events: auto;
+}
+
+.quiet nav {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(6px);
+  transition-duration: .42s;
+}
+
+button {
+  display: grid;
+  place-items: center;
+  width: min(var(--size), calc((100vw - 32px) / 6));
+  height: var(--size);
+  border: 0;
+  border-radius: 50%;
+  padding: 0;
+  color: var(--ink);
+  background: transparent;
+  cursor: pointer;
+  position: relative;
+  touch-action: manipulation;
+  transition: color .18s, background .18s;
+}
+
+button:focus-visible { outline: 1px solid var(--accent); outline-offset: -3px; }
+button:active { background: rgb(var(--light) / .16); }
+button[aria-pressed="true"], button[aria-expanded="true"] {
+  color: var(--accent);
+  background: rgb(var(--light) / .10);
+}
+button[aria-busy="true"] svg { animation: glow .62s ease-in-out infinite alternate; }
+svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#scatter svg { width: 20px; height: 20px; stroke-width: 1.5; }
+.slash { stroke: var(--ink); }
+button:not(.active) .on, button.active .off { display: none; }
+
+#guide, #status, button::after {
+  border-radius: 14px;
+  border: 1px solid rgb(var(--light) / .18);
+  box-shadow: 0 6px 26px #0003;
+  color: var(--ink);
+  background: rgb(var(--glass) / .94);
+  text-align: center;
+}
+
+#guide, #status {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  width: max-content;
+  max-width: min(320px, 92vw);
+  max-height: calc(100dvh - var(--edge) - var(--size) - 48px);
+  padding: 10px 18px;
+  overflow: auto;
+  pointer-events: auto;
+}
+#guide { text-align: left; padding: 12px 18px; }
+#guide p { margin: 3px 0; }
+#guide small {
+  display: block;
+  margin-top: 8px;
+  padding-top: 8px;
+  font-size: 12px;
+  color: rgb(var(--light) / .86);
+  border-top: 1px solid rgb(var(--light) / .16);
+}
+#status { font-size: 13px; }
+@media (hover: hover) and (pointer: fine) {
+  button:hover { color: white; background: rgb(var(--light) / .13); }
+  #guide[hidden] + nav button:hover::after {
+    content: attr(aria-label);
+    position: absolute;
+    bottom: calc(100% + 12px);
+    padding: 4px 11px;
+    font: 12px/1.7 system-ui, sans-serif;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  #status:not([hidden]) ~ nav button:hover::after { display: none; }
+}
+@media (pointer: coarse) {
+  .keyboard { display: none; }
+}
+@media (max-height: 480px) {
+  :root { --edge: max(4px, env(safe-area-inset-bottom)); --size: 40px; }
+  .dock { bottom: var(--edge); }
+}
+@media (prefers-reduced-motion: reduce) {
+  nav, button { transition: none; }
+  #stage[aria-busy="true"]::before, button[aria-busy="true"] svg { animation: none; }
+}

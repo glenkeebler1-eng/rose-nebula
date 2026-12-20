@@ -1,0 +1,13 @@
+{
+  "name": "rose-nebula",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "node tools/check.cjs",
+    "still": "node tools/render.cjs still",
+    "film": "node --expose-gc tools/render.cjs film"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "0.1.100"
+  }
+}
